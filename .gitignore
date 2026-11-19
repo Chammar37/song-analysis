@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.cache/
+runtime-v1/
+*.log
+.env
+.env.*
+Song Analysis/
+Full Songs/
+Extracted Sounds/
+songs/
+downloads/
+separations/
+analyses/
+samples/
+packs/
+*.wav
+*.aif
+*.aiff
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.webm
+*.th
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.source.json
