@@ -1,0 +1,4 @@
+interface:
+  display_name: "Song Analysis"
+  short_description: "Understand music locally and explore rhythm and stems"
+  default_prompt: "Use $song-analysis to understand this recording and discuss its instruments, arrangement, groove, and building blocks."
