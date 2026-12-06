@@ -10,12 +10,15 @@ from config import runtime_python
 ROOT = Path(__file__).resolve().parent
 
 
-def invoke(feature, script, args):
+def invoke(feature, script, args, replace=False):
     python = runtime_python(feature)
     if not python.is_file():
-        target = 'setup-listen' if feature == 'listening' else 'setup'
+        target = {'listening': 'setup-listen', 'chords': 'setup-chords'}.get(feature, 'setup')
         raise SystemExit(f'Run make {target} in the song-analysis folder first.')
-    return subprocess.call([str(python), str(ROOT / script), *args])
+    command = [str(python), str(ROOT / script), *args]
+    if replace:
+        os.execv(str(python), command)
+    return subprocess.call(command)
 
 
 def make_run(listening):
@@ -49,6 +52,14 @@ def main(args):
         return invoke('analysis', 'test_workflow.py', [])
     if args == ['--test-listening']:
         return invoke('listening', 'test_listening.py', [])
+    if args == ['--test-preview']:
+        return invoke('analysis', 'test_harmony_preview.py', [])
+    if args == ['--test-chords']:
+        return invoke('chords', 'test_chordplay.py', [])
+    if args[0] == 'chords':
+        return invoke('chords', 'chordplay.py', args[1:], replace=True)
+    if args[0] == 'preview':
+        return invoke('analysis', 'harmony_preview.py', args[1:])
     if args[0] == 'listen':
         return invoke('listening', 'listen_music.py', args[1:])
     return invoke('analysis', 'analyze_song.py', args)

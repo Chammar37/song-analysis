@@ -1,6 +1,6 @@
 # Song Analysis
 
-Analyze a local recording for tempo candidates, spectral onsets, and changes in energy. Optional modes separate drums and estimate individual kit parts or run an experimental audio-language model. The CLI runs independently of Codex, and a local browser can play and organize the library.
+Analyze a local recording for tempo candidates, spectral onsets, and changes in energy. Optional modes separate drums and estimate individual kit parts or run an experimental audio-language model. The CLI runs independently of Codex, and a local browser can play and organize the library. Optional chord audition replays proposed notes on the Mac piano and exports WAV/MIDI or source A/B comparisons.
 
 ## Quickstart
 
@@ -35,6 +35,34 @@ For your own file, use `make analyze SONG='/absolute/path/to/track.wav' START=45
 
 The Make commands default to 30 seconds and basic mix analysis. Run `python3 scripts/run.py --help` for the analysis CLI and `python3 scripts/run.py listen --help` for listening options such as a custom question or `--tail`. Inference runs locally. Model descriptions and separation labels are estimates.
 
+## Play proposed chords and notes
+
+The optional player needs Apple Silicon macOS 15+, `uv`, and Apple's Swift developer tools (`xcrun swiftc`). It uses the existing system piano bank and downloads no model weights. Basic playback does not require the analysis/separation/listening environments.
+
+```sh
+make setup-chords
+scripts/chordplay 'Dm7 G7 Cmaj7' --bpm 100 --beats 2 --loop
+scripts/chordplay --notes 'D2 F#3 C4' --hold 2
+scripts/chordplay 'C/E D7/A Gmaj7' --wav /tmp/chords.wav --midi /tmp/chords.mid --no-play
+```
+
+The launcher may be symlinked onto PATH as `chordplay`. Chord symbols print simple example voicings; exact notes, timed JSON and `--input-midi` preserve explicit pitches and event seconds. C4 is MIDI 60. Ctrl+C stops a loop. Source A/B additionally needs FFmpeg/ffprobe:
+
+```sh
+scripts/chordplay --events /path/to/notes.json --ab /path/to/source.wav --start 12.4 --duration 8 --ab-wav /tmp/check.wav --no-play
+```
+
+Playback helps review a hypothesis; it does not establish that a chord is correct. Key-held durations are replayed without sustain-pedal reconstruction. The native renderer uses an OS-owned DLS bank verified on this Mac; if unavailable, supply a DLS/SF2 file with `--soundbank`. No bank is bundled.
+
+For editable pitches, alternative chord examples and ear-review feedback, build the local review player after `make setup` and `make setup-chords`:
+
+```sh
+python3 scripts/run.py preview --config /path/to/preview-config.json --out /tmp/chord-review
+python3 scripts/harmony_preview.py --serve /tmp/chord-review --no-open
+```
+
+The config schema, timing conventions, generated A/B audio and evidence limits are documented in [harmony playback](references/harmony-preview.md). Exact-note/chord recognition backends remain separate integrations: see [harmony analysis](references/harmony.md).
+
 ## Library and browser
 
 The default archive is `~/Music/producing/Song Analysis`. The full recordings, selected samples, and existing sample packs live in the adjacent `Full Songs`, `Extracted Sounds`, and `packs` directories. Set `SONG_ANALYSIS_LIBRARY` for the CLI and UI together. You can also pass `LIBRARY='/path/to/archive'` to Make or `--library` to each Python entry point. Browser links are local to the computer and the configured library.
@@ -47,11 +75,11 @@ Old reports, song records, and findings are still readable. The new setup instal
 
 ## Use as a Codex skill
 
-Place the checkout in a discoverable skills directory as `song-analysis`. Invoke `$song-analysis` with a file or a supported link. [SKILL.md](SKILL.md) contains the agent workflow. See [library operations](references/library.md) for notes and curated samples, [separation](references/separation.md) for cache behavior, and [listening](references/listening.md) for the audio model’s limits.
+Place the checkout in a discoverable skills directory as `song-analysis`. Invoke `$song-analysis` with a file or a supported link. [SKILL.md](SKILL.md) contains the agent workflow. See [harmony analysis](references/harmony.md) and [playback review](references/harmony-preview.md) for note/chord tasks, [library operations](references/library.md) for notes and curated samples, [separation](references/separation.md) for cache behavior, and [listening](references/listening.md) for the audio model’s limits.
 
 ## Verify and update
 
-`make smoke` installs all three locked environments in a temporary cache, analyzes generated audio, checks browser playback against a custom library, and exercises the Make listening entry point without model downloads. `make test` and `make test-listening` run the offline suites against an installed environment. Regenerate a lock using the command in its header and rerun the smoke test when changing dependencies.
+`make smoke` installs all three locked environments in a temporary cache, analyzes generated audio, checks browser playback against a custom library, and exercises the Make listening entry point without model downloads. `make test` and `make test-listening` run the offline suites against an installed environment. `make test-chords` checks chord spelling, exact-event WAV/MIDI exports, A/B spans and muted loop cancellation. `make test-preview` builds/serves a temporary known-note review with no private audio. The smoke test also installs the chords environment, compiles its renderer and runs both new suites; optional preview checks require FFmpeg/ffprobe and Swift developer tools. Regenerate a lock using the command in its header and rerun the smoke test when changing dependencies.
 
 ## Attribution
 
@@ -60,3 +88,6 @@ See [LICENSE](LICENSE) for the source code’s copyright notice. Setup downloads
 - [Demucs package](https://pypi.org/project/demucs/4.1.0/) and the pinned [HTDemucs](https://huggingface.co/adefossez/HTDemucs/tree/cbc8a9b1a87023b7fd74e7b3412e6321c0eab003) and [HTDemucs-ft](https://huggingface.co/adefossez/HTDemucs-ft/tree/d74ac89c3a1e874fc78f152555cf4d8533f06cd4) weights.
 - [Neural DrumSep by inagoy](https://github.com/inagoy/drumsep).
 - [MLX Audio](https://github.com/Blaizzy/mlx-audio) and the [Qwen2-Audio 4-bit conversion](https://huggingface.co/mlx-community/Qwen2-Audio-7B-Instruct-4bit).
+
+- [jchord](https://github.com/jonathangjertsen/jchord) provides chord spelling; [Mido](https://mido.readthedocs.io/) reads/writes note MIDI.
+- [Apple AVAudioUnitSampler](https://developer.apple.com/documentation/avfaudio/avaudiounitsampler) and AVAudioEngine supply native piano rendering.

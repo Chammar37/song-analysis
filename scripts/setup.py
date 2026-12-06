@@ -12,7 +12,7 @@ from config import runtime_python
 
 ROOT = Path(__file__).resolve().parent
 MANIFESTS = {'analysis': 'requirements', 'separation': 'requirements-separation',
-             'listening': 'requirements-listening'}
+             'listening': 'requirements-listening', 'chords': 'requirements-chords'}
 
 
 def main():
@@ -29,7 +29,8 @@ def main():
 
     if sys.platform != 'darwin' or platform.machine() != 'arm64' or int(platform.mac_ver()[0].split('.')[0]) < 15:
         parser.exit(1, 'The supplied dependency locks target Apple Silicon with macOS 15 or newer.\n')
-    for name in (('uv', 'ffmpeg', 'ffprobe') if feature == 'listening' else ('uv', 'ffmpeg')):
+    tools = ('uv', 'xcrun') if feature == 'chords' else (('uv', 'ffmpeg', 'ffprobe') if feature == 'listening' else ('uv', 'ffmpeg'))
+    for name in tools:
         if not shutil.which(name):
             parser.exit(1, f'Install {name} and put it on PATH before running setup.\n')
 
@@ -42,6 +43,9 @@ def main():
         subprocess.run(['uv', 'pip', 'sync', '--require-hashes', '--python', str(python), str(lockfile)], check=True)
 
     python = runtime_python(feature)
+    if feature == 'chords':
+        subprocess.run(['xcrun', 'swiftc', '-O', str(ROOT / 'chordplay_native/PianoRender.swift'),
+                        '-o', str(python.parent / 'piano-render')], check=True)
     if not args.packages_only and feature == 'separation':
         subprocess.run([str(python), str(ROOT / 'separate_drums.py'), '--setup-models',
                         '--model', args.model, '--mode', args.mode], check=True)

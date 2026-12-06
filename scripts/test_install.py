@@ -59,6 +59,9 @@ def main():
         run('make', 'test', env=env)
         run(sys.executable, 'scripts/setup.py', 'listening', '--packages-only', env=env)
         run('make', 'test-listening', env=env)
+        run('make', 'setup-chords', env=env)
+        run('make', 'test-chords', env=env)
+        run('make', 'test-preview', env=env)
 
         # Verify the Make listening defaults with a silent file. A test snapshot
         # satisfies the readiness check, and silence keeps inference offline.

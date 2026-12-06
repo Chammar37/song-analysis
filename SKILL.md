@@ -1,6 +1,6 @@
 ---
 name: song-analysis
-description: Analyze music from local audio or a YouTube link. Use for groove, arrangement, instrumentation clues, rhythm measurements, drum separation, and recording-derived sample selection. Saves recordings, reports, and reviewed findings in a local library.
+description: Analyze music from local audio or a YouTube link. Use for groove, arrangement, rhythm measurements, drum separation, sample selection, and choosing evidence-based note and chord transcription workflows. Saves recordings, reports, and reviewed findings in a local library.
 ---
 
 # Song Analysis
@@ -14,6 +14,7 @@ Run commands from the directory containing this file. See [README.md](README.md)
 - **Mix analysis** measures tempo candidates, spectral onsets, and changes in energy. Run `make setup` once, then `make analyze SONG='URL or absolute file' START=60 DURATION=30`. Use the report's measured claims and timestamped listening examples.
 - **Drum separation** uses Demucs to estimate a drum stem, with optional DrumSep for kick, snare, cymbals, and toms. Run `make setup-separation` once, then add `MODE=drums` or `MODE=parts` to analysis. See [separation.md](references/separation.md) for model choice, hardware, cache behavior, and recovery.
 - **Experimental local listening** supplies the recording to a local audio-language model for questions about instrumentation, arrangement, texture, and repeated figures. Read [listening.md](references/listening.md) before running it. Use `--monophonic` only for a source known to contain one note at a time. The model's prose is an unverified interpretation. Corroborate important claims with measurements or audition.
+- **Chords, bass, and played notes** require dedicated transcription or chord-recognition tools. Read [harmony.md](references/harmony.md) before choosing a backend. The mix analyzer and listening model do not supply verified harmony. Return timed note evidence and chord candidates, with unresolved passages identified. For easy audition, use the lightweight `chordplay` CLI or interactive A/B player described in [harmony-preview.md](references/harmony-preview.md).
 
 The analysis CLI accepts local files and single-video YouTube or YouTube Music URLs. Use the integrated downloader for a provided link. Diagnose download or dependency errors using the reported details, then offer an accessible local recording if extraction is still blocked. The listening CLI expects a local file. Reuse the preserved recording when one exists.
 

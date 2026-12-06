@@ -30,3 +30,14 @@ packs/
 *.safetensors
 *.onnx
 *.source.json
+
+# Local harmony exports and optional sound banks
+preview/
+player/
+outputs/
+*.mid
+*.midi
+*.sf2
+*.sf3
+*.dls
+*.gguf
