@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Read-only local browser for Marc's production library. No extra Python packages."""
-import argparse, collections, hashlib, json, math, mimetypes, os, re, struct, subprocess, sys, threading
+import argparse, collections, hashlib, html, json, math, mimetypes, os, re, struct, subprocess, sys, threading
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import quote, unquote, urlencode, urlparse
 import ideas
 
 APP = Path(__file__).resolve().parent
@@ -12,6 +12,7 @@ sys.path.insert(0, str(APP.parent))
 from config import library_root, ui_port, ui_state
 from separation_manifest import VISIBLE, completed_stage, sha
 from song_library import songs, verified_full_song, write_json
+from chord_reviews import get_review, list_reviews, review_asset
 
 AUDIO = {'.wav', '.aif', '.aiff', '.mp3', '.m4a', '.flac', '.ogg', '.webm'}
 CATEGORIES = {'kick': 'Drums/Kicks', 'snare': 'Drums/Snares & Claps', 'cymbals': 'Drums/Hats & Cymbals',
@@ -62,7 +63,7 @@ class Library:
 
     def catalog(self, songs_by_id, items):
         songs_public = [{k: v for k, v in song.items() if k != 'folder'} for song in songs_by_id.values()]
-        return dict(items=items, songs=songs_public, root=str(self.root),
+        return dict(items=items, songs=songs_public, reviews=list_reviews(self.archive), root=str(self.root),
                     counts=dict(collections.Counter(i['collection'] for i in items)))
 
     def scan(self):
@@ -289,6 +290,43 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(catalog)
             if url.path == '/api/refresh':
                 return self.json(library.scan())
+            if len(parts) >= 2 and parts[0] == 'reviews':
+                review = get_review(library.archive, parts[1])
+                if not review:
+                    return self.json({'error': 'Review no longer available. Refresh Sound Library.'}, 404)
+                if len(parts) == 2 and not url.path.endswith('/'):
+                    self.send_response(302)
+                    self.send_header('Location', url.path + '/' + ('?' + url.query if url.query else ''))
+                    self.end_headers()
+                    return
+                relative = unquote('/'.join(parts[2:])) or 'index.html'
+                path = review_asset(library.archive, review, relative)
+                if not path:
+                    return self.json({'error': 'Review file not found'}, 404)
+                if relative != 'index.html':
+                    return self.send_file(path)
+                back = '/#' + urlencode(dict(view='chords', review=review['id']))
+                song = songs_by_id.get(review.get('song_id'))
+                song_link = ('<a href="/#' + html.escape(urlencode(dict(view='songs', song=song['id'])))
+                             + '">Song in library</a>') if song else ''
+                navigation = ('<nav aria-label="Sound Library" style="display:flex;gap:24px;align-items:center;'
+                              'padding:12px 24px;border-bottom:1px solid #d8e3dd;font:14px system-ui">'
+                              f'<a href="{html.escape(back)}">← Sound Library</a>{song_link}</nav>')
+                recording = json.dumps(review['recording']).replace('<', '\\u003c')
+                focus = ('<script>(()=>{const s=document.getElementById("recording");'
+                         f'if(s&&[...s.options].some(o=>o.value==={recording})){{'
+                         f's.value={recording};s.dispatchEvent(new Event("change"));'
+                         'for(const o of [...s.options])if(o.value!==s.value)o.remove();'
+                         '}})();</script>')
+                raw = path.read_text().replace('<body>', '<body>' + navigation, 1)
+                raw = raw.replace('</body>', focus + '</body>', 1).encode()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', len(raw))
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                self.wfile.write(raw)
+                return
             if len(parts) == 3 and parts[:2] == ['api', 'info']:
                 path = self.media_path(files, parts[2])
                 if not path:

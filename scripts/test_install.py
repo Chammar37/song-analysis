@@ -62,6 +62,7 @@ def main():
         run('make', 'setup-chords', env=env)
         run('make', 'test-chords', env=env)
         run('make', 'test-preview', env=env)
+        run('make', 'test-ui', env=env)
 
         # Verify the Make listening defaults with a silent file. A test snapshot
         # satisfies the readiness check, and silence keeps inference offline.

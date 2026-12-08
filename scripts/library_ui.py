@@ -21,7 +21,7 @@ APP = Path(__file__).resolve().parent / 'library_ui'
 PORT = ui_port()
 STATE = ui_state(PORT)
 ORIGIN = f'http://127.0.0.1:{PORT}'
-VIEWS = ('ideas', 'sounds', 'songs', 'stems', 'packs', 'favorites')
+VIEWS = ('ideas', 'sounds', 'songs', 'stems', 'chords', 'packs', 'favorites')
 
 def fetch(path, timeout=5):
     with urlopen(ORIGIN+path, timeout=timeout) as response:
@@ -92,7 +92,10 @@ def link(args, catalog):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',nargs='?',default='start',choices=['start','status','stop'])
+    parser.add_argument('command',nargs='?',default='start',choices=['start','status','stop','register-review'])
+    parser.add_argument('--preview', type=Path, help='Built preview folder inside the library (register-review).')
+    parser.add_argument('--recording', help='Recording ID within a built preview.')
+    parser.add_argument('--title', help='Display title for a registered review.')
     parser.add_argument('--view',choices=VIEWS,default=os.environ.get('VIEW') or None)
     parser.add_argument('--song',default=os.environ.get('SONG_ID',''))
     parser.add_argument('--item',default=os.environ.get('ITEM',''))
@@ -103,6 +106,15 @@ def main():
     parser.add_argument('--library', type=Path, default=os.environ.get('LIBRARY') or None)
     parser.add_argument('--open',action='store_true',help='Open in the default browser; otherwise print the URL.')
     args=parser.parse_args()
+    if args.command == 'register-review':
+        from chord_reviews import register_reviews
+        if not args.preview:
+            parser.error('register-review requires --preview')
+        reviews = register_reviews(library_root(args.library), args.preview.expanduser(),
+                                   args.recording, args.song or None, args.title)
+        for review in reviews:
+            print(ORIGIN + '/#' + urlencode(dict(view='chords', review=review['id'])))
+        return
     STATE.mkdir(parents=True,exist_ok=True)
     with (STATE/'server.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)

@@ -1,4 +1,4 @@
-.PHONY: setup setup-separation setup-listen setup-chords analyze listen test test-listening test-chords test-preview smoke ui ui-start ui-open ui-stop ui-status
+.PHONY: setup setup-separation setup-listen setup-chords analyze listen test test-listening test-chords test-preview test-ui smoke ui ui-start ui-open ui-stop ui-status
 
 # Keep Make's recursive command-line values literal when exporting paths and search text.
 override SONG := $(value SONG)
@@ -38,6 +38,9 @@ test-chords:
 
 test-preview:
 	python3 scripts/run.py --test-preview
+
+test-ui:
+	python3 scripts/test_library_reviews.py
 
 smoke:
 	python3 scripts/test_install.py

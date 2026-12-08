@@ -1,6 +1,11 @@
 # Song Analysis
 
-Analyze a local recording for tempo candidates, spectral onsets, and changes in energy. Optional modes separate drums and estimate individual kit parts or run an experimental audio-language model. The CLI runs independently of Codex, and a local browser can play and organize the library. Optional chord audition replays proposed notes on the Mac piano and exports WAV/MIDI or source A/B comparisons.
+- Download a song from YouTube or use your own recording.
+- Analyze chords and notes with dedicated transcription tools.
+- Play proposed chords and notes from the CLI.
+- Export audio and MIDI to your DAW.
+- Separate stems and individual drum parts.
+- Save and browse results locally.
 
 ## Quickstart
 
@@ -63,6 +68,15 @@ python3 scripts/harmony_preview.py --serve /tmp/chord-review --no-open
 
 The config schema, timing conventions, generated A/B audio and evidence limits are documented in [harmony playback](references/harmony-preview.md). Exact-note/chord recognition backends remain separate integrations: see [harmony analysis](references/harmony.md).
 
+To keep a review in Sound Library, build it inside your library with `--register`:
+
+```sh
+python3 scripts/run.py preview --config /path/to/preview-config.json --out "$HOME/Music/producing/Song Analysis/reviews/my-song" --register
+make ui VIEW=chords
+```
+
+The **Chord Reviews** tab opens saved players through the same library server. Reviews linked to a song also appear in that song's details. Add `song_id` to each recording in the config to make that link; see [harmony playback](references/harmony-preview.md) for registering an existing player or using a custom library.
+
 ## Library and browser
 
 The default archive is `~/Music/producing/Song Analysis`. The full recordings, selected samples, and existing sample packs live in the adjacent `Full Songs`, `Extracted Sounds`, and `packs` directories. Set `SONG_ANALYSIS_LIBRARY` for the CLI and UI together. You can also pass `LIBRARY='/path/to/archive'` to Make or `--library` to each Python entry point. Browser links are local to the computer and the configured library.
@@ -79,7 +93,7 @@ Place the checkout in a discoverable skills directory as `song-analysis`. Invoke
 
 ## Verify and update
 
-`make smoke` installs all three locked environments in a temporary cache, analyzes generated audio, checks browser playback against a custom library, and exercises the Make listening entry point without model downloads. `make test` and `make test-listening` run the offline suites against an installed environment. `make test-chords` checks chord spelling, exact-event WAV/MIDI exports, A/B spans and muted loop cancellation. `make test-preview` builds/serves a temporary known-note review with no private audio. The smoke test also installs the chords environment, compiles its renderer and runs both new suites; optional preview checks require FFmpeg/ffprobe and Swift developer tools. Regenerate a lock using the command in its header and rerun the smoke test when changing dependencies.
+`make smoke` installs all three locked environments in a temporary cache, analyzes generated audio, checks browser playback against a custom library, and exercises the Make listening entry point without model downloads. `make test` and `make test-listening` run the offline suites against an installed environment. `make test-chords` checks chord spelling, exact-event WAV/MIDI exports, A/B spans and muted loop cancellation. `make test-preview` builds/serves a temporary known-note review with no private audio. `make test-ui` checks review registration, song links, playback file delivery and library boundaries using only standard-library Python. The smoke test also installs the chords environment, compiles its renderer and runs the preview, chord and UI suites; optional preview checks require FFmpeg/ffprobe and Swift developer tools. Regenerate a lock using the command in its header and rerun the smoke test when changing dependencies.
 
 ## Attribution
 

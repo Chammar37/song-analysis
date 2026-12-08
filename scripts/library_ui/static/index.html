@@ -8,6 +8,7 @@
 <main>
 <div class="toolbar"><input type="search" id="search" placeholder="Search" aria-label="Search library"><select id="categoryFilter" aria-label="Filter by instrument"><option value="">All instruments</option></select><select id="songFilter" aria-label="Filter by source song"><option value="">All songs</option></select><select id="sort" aria-label="Sort library"><option value="recent">Newest first</option><option value="name">Name A–Z</option><option value="artist">Artist A–Z</option></select></div>
 <div class="list-title"><h2 id="sectionTitle">Sounds</h2><span id="resultCount"></span><button id="clearFilters">Clear filters</button></div>
+<section id="reviewList" aria-label="Saved chord reviews" hidden></section>
 <div class="table-scroll"><table><thead><tr><th class="play-col"></th><th>Sound</th><th>Source</th><th>Instrument</th><th>Length</th><th class="star-col"><span class="sr-only">Favorite</span></th></tr></thead><tbody id="rows"></tbody></table><div id="empty" hidden>No matching files.</div></div>
 </main>
 <aside class="inspector" id="inspector" aria-label="Selected file"><div id="details">Select a file.</div></aside>

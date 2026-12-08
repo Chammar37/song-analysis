@@ -35,6 +35,25 @@ python3 scripts/harmony_preview.py --serve /absolute/player --port 8782 --no-ope
 
 Build uses the analysis environment's NumPy/SciPy, the chords runtime, and FFmpeg. It uses the same native Mac piano; no separate SoundFont or private research directory is required. `--soundfont` optionally supplies a DLS/SF2 bank. Serving an already built player needs only host Python's standard library and binds to localhost. Omit `--no-open` for a user-launched command that opens a browser; use the printed URL if the preferred port is occupied.
 
+### Open reviews from Sound Library
+
+Build inside the configured archive and add `--register` to show each recording in **Chord Reviews**. Set each recording's optional `song_id` to its archived `song.json` ID to also add a link in the song inspector.
+
+```sh
+python3 scripts/run.py preview --config /absolute/preview-config.json --out /absolute/library/reviews/take --register --library /absolute/library
+python3 scripts/library_ui.py start --view chords --library /absolute/library
+```
+
+An existing player can be linked without rendering or transcribing again:
+
+```sh
+python3 scripts/library_ui.py register-review --preview /absolute/library/reviews/take --recording take --song SONG_ID --library /absolute/library
+```
+
+`--recording` selects an ID from the preview's `build-config.json`. Omit it to register every recording; `--song` and `--title` require a single recording. Both commands honor `SONG_ANALYSIS_LIBRARY` when `--library` is omitted. Refresh an already open library after registration. Restart the library server once after upgrading to this feature.
+
+The registry lives in `chord-reviews/` under the archive and stores relative paths to built players. Keep the player inside the archive; moving the whole archive preserves its links. Missing players are omitted on refresh. Sound Library serves the review's audio, piano samples and MIDI on its own port, with links back to the library and source song, so no separate review server is required. A registered page focuses on its selected recording. Ear judgments from a standalone player's different browser origin remain there; export them before retiring that origin if needed.
+
 The config contains a nonempty `recordings` array. Each recording needs a simple `id`, `title`, `subtitle`, `audio`, and `notes` path. MIDI or timed-note JSON is accepted. Paths may be absolute or relative to the config file.
 
 For example, with source and predictions next to the config:
@@ -48,6 +67,7 @@ For example, with source and predictions next to the config:
 
 Optional fields:
 
+- `song_id`: archived song ID for linking a registered review to its source song.
 - `chords`: LAB rows `start end label`, such as `0 1.3 G:maj7`.
 - `reference`: independently captured/reviewed reference MIDI, not another model's guess.
 - `alternatives`: label-to-label map, e.g. `{"F#:hdim7":"F#:7"}`; identify competing model evidence versus hypotheses merely offered for audition.

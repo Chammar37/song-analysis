@@ -15,8 +15,12 @@ def main():
         # MIDI reference input by exporting the fixture explicitly.
         subprocess.run([sys.executable,str(ROOT/'scripts/run.py'),'chords','--events',str(notes),'--midi',str(tmp/'reference.mid'),'--dry-run'],check=True,capture_output=True)
         c=json.loads(config.read_text());c['recordings'][0]['reference']='reference.mid';config.write_text(json.dumps(c))
-        out=tmp/'Preview $out'
-        subprocess.run([sys.executable,str(ROOT/'scripts/harmony_preview.py'),'--config',str(config),'--out',str(out)],check=True)
+        library=tmp/'Library'
+        out=library/'Preview $out'
+        subprocess.run([sys.executable,str(ROOT/'scripts/harmony_preview.py'),'--config',str(config),'--out',str(out),'--register','--library',str(library)],check=True)
+        from chord_reviews import list_reviews
+        registered=list_reviews(library)
+        assert len(registered)==1 and registered[0]['recording']=='fixture'
         for filename,seconds in [('audio/fixture-original.wav',1.75),('audio/fixture-notes.wav',1.75),('audio/fixture-reference.wav',1.75),('original-then-detected-notes.wav',3.45),('original-then-chord-examples.wav',3.45)]:
             with wave.open(str(out/filename)) as w:assert w.getframerate()==44100 and abs(w.getnframes()/44100-seconds)<1/44100,(filename,w.getnframes())
         assert len(list((out/'piano').glob('*.wav')))==49

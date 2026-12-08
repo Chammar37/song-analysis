@@ -33,3 +33,5 @@ Use the configured archive for related work. The default is `~/Music/producing/S
 Keep automatic transient examples with their reports. When the user selects an excerpt to keep, use `save-sample` with the actual source interval and evidence. Use `Unsorted` when identity is uncertain. Save processing, bleed, and other uncertainties in the sidecar. Preserve the recording and its earlier runs.
 
 Use `make ui` when useful to the user's workflow. It starts or refreshes the local browser and prints its URL. Use `VIEW=songs SONG_ID=… SECTION=notes` for a song, `VIEW=stems SONG_ID=…` for separation, or `UI_FILE='/absolute/path/to/export.wav'` for a curated sample. Obtain song IDs from `song.json` and use the configured library when opening the UI. Share the relevant local link with the user.
+
+Keep reusable chord players in the library and register them for the **Chord Reviews** tab (`make ui VIEW=chords`). Include the archived `song_id` when known so the song's details link to its review. See [harmony-preview.md](references/harmony-preview.md) for `--register` and linking existing players; registration reuses their audio without rerunning transcription.

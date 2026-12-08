@@ -5,7 +5,7 @@ Serving an existing preview uses the Python standard library only.
 """
 from pathlib import Path
 import argparse,json,hashlib,subprocess,shutil,threading,webbrowser,http.server,functools,tempfile,re,sys,warnings
-from config import runtime_python
+from config import library_root, runtime_python
 
 SCRIPTS=Path(__file__).resolve().parent
 
@@ -151,10 +151,16 @@ def serve(folder,port,open_browser):
         except KeyboardInterrupt:pass
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--config',type=Path);p.add_argument('--out',type=Path);p.add_argument('--soundfont',type=Path);p.add_argument('--serve',type=Path);p.add_argument('--port',type=int,default=8782);p.add_argument('--no-open',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--config',type=Path);p.add_argument('--out',type=Path);p.add_argument('--soundfont',type=Path);p.add_argument('--serve',type=Path);p.add_argument('--port',type=int,default=8782);p.add_argument('--no-open',action='store_true')
+    p.add_argument('--register',action='store_true',help='Add built recordings to Sound Library; output must be inside the library.')
+    p.add_argument('--library',type=Path,help='Library for --register; otherwise uses SONG_ANALYSIS_LIBRARY or the default.')
+    a=p.parse_args()
     if a.serve:serve(a.serve.resolve(),a.port,not a.no_open);return
     if not all([a.config,a.out]):p.error('Build requires --config and --out')
     build(a.config.resolve(),a.out.resolve(),a.soundfont.resolve() if a.soundfont else None)
+    if a.register:
+        from chord_reviews import register_reviews
+        register_reviews(library_root(a.library),a.out.resolve())
 if __name__=='__main__':
     try:main()
     except (ValueError,RuntimeError,OSError,subprocess.CalledProcessError) as e:sys.exit('harmony preview: '+str(e))
