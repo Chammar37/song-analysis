@@ -32,6 +32,8 @@ Calibrate keyboard orientation, visible key geometry, and audio/video synchroniz
 
 Backend execution proves compatibility, not musical accuracy. Evaluate note onsets against aligned reference MIDI and chord names against reviewed annotations. State vocabulary, timing tolerance, coverage, and whether bass/inversions were scored. An upstream development fixture or a synthetic test does not establish performance on the user's recording.
 
+See [measured validation results](validation-results.md) for the tested methods and their limits, including failed confidence calibration, a blinded assistant-selection pilot, and cross-performance retrieval.
+
 Deliver the requested musical result alongside an editable MIDI/CSV or chord timeline, relevant source times, model/version, and concise uncertainty. Separate raw predictions from reviewed corrections. When no trustworthy answer is available, identify the missing evidence and the next useful tool instead of giving another unsupported progression.
 
 ## Let the user hear the result
